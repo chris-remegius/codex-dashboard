@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Codex Prompt Dashboard</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #0d0d0f;
+      --bg2: #141417;
+      --bg3: #1c1c21;
+      --border: #2a2a32;
+      --border2: #3a3a45;
+      --text: #e8e8f0;
+      --muted: #7a7a90;
+      --accent: #7c6aff;
+      --accent2: #a594ff;
+      --green: #34d399;
+      --red: #f87171;
+      --font-head: 'Syne', sans-serif;
+      --font-mono: 'DM Mono', monospace;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-mono);
+      min-height: 100vh;
+    }
+
+    .topbar {
+      border-bottom: 1px solid var(--border);
+      padding: 18px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .topbar-logo {
+      font-family: var(--font-head);
+      font-weight: 700;
+      font-size: 17px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .topbar-logo span {
+      color: var(--accent2);
+    }
+
+    .dot-live {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 6px var(--green);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .topbar-right {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 60px 40px 80px;
+    }
+
+    .hero {
+      margin-bottom: 52px;
+    }
+
+    .hero h1 {
+      font-family: var(--font-head);
+      font-size: 38px;
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -1px;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 em {
+      font-style: normal;
+      color: var(--accent2);
+    }
+
+    .hero p {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.7;
+      max-width: 600px;
+    }
+
+    .steps {
+      display: flex;
+      margin-bottom: 52px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .step {
+      flex: 1;
+      padding: 20px 22px;
+      border-right: 1px solid var(--border);
+    }
+
+    .step:last-child {
+      border-right: none;
+    }
+
+    .step-num {
+      font-size: 11px;
+      color: var(--accent);
+      font-weight: 500;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .step-title {
+      font-family: var(--font-head);
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .step-desc {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px 32px;
+      margin-bottom: 24px;
+    }
+
+    .card-title {
+      font-family: var(--font-head);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    .folder-hint {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .folder-hint code {
+      background: var(--bg3);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 11px;
+      color: var(--accent2);
+    }
+
+    .folder-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      margin-top: 14px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+    }
+
+    .folder-status.ok {
+      border-color: #2a5c44;
+      color: var(--green);
+    }
+
+    .folder-status.err {
+      border-color: #5c2a2a;
+      color: var(--red);
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .input-row input {
+      flex: 1;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--text);
+      outline: none;
+    }
+
+    .input-row input:focus {
+      border-color: var(--accent);
+    }
+
+    .btn {
+      padding: 12px 22px;
+      border-radius: 8px;
+      border: none;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.88;
+    }
+
+    .btn-secondary {
+      background: var(--bg3);
+      color: var(--text);
+      border: 1px solid var(--border2);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+      color: var(--accent2);
+    }
+
+    .btn-green {
+      background: #1a3d2e;
+      color: var(--green);
+      border: 1px solid #2a5c44;
+    }
+
+    .btn-green:hover {
+      background: #1f4a36;
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .status-msg {
+      font-size: 13px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-top: 10px;
+      display: none;
+    }
+
+    .status-msg.info {
+      background: #1a1a2e;
+      border: 1px solid var(--accent);
+      color: var(--accent2);
+    }
+
+    .status-msg.err {
+      background: #2e1a1a;
+      border: 1px solid var(--red);
+      color: var(--red);
+    }
+
+    .status-msg.ok {
+      background: #1a2e22;
+      border: 1px solid var(--green);
+      color: var(--green);
+    }
+
+    .status-msg.show {
+      display: block;
+    }
+
+    .loader {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--muted);
+      padding: 14px 0;
+    }
+
+    .loader.show {
+      display: flex;
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid var(--border2);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    #auto-sessions-list {
+      margin-top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .session-button {
+      width: 100%;
+      text-align: left;
+      white-space: normal;
+      line-height: 1.45;
+    }
+
+    .session-button strong {
+      color: var(--accent2);
+      font-size: 13px;
+    }
+
+    .session-button span {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    #results-section {
+      display: none;
+    }
+
+    .results-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .results-meta {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .results-meta strong {
+      color: var(--text);
+    }
+
+    .results-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .stat-card {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-family: var(--font-head);
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      font-size: 12px;
+      padding: 6px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg3);
+      color: var(--muted);
+      cursor: pointer;
+      font-family: var(--font-mono);
+    }
+
+    .filter-btn.active {
+      border-color: var(--accent);
+      color: var(--accent2);
+      background: #1c1a2e;
+    }
+
+    .prompts-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .prompt-item {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 20px;
+    }
+
+    .prompt-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .prompt-idx {
+      font-size: 11px;
+      color: var(--accent);
+      font-weight: 500;
+      min-width: 28px;
+    }
+
+    .prompt-ts {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .prompt-type {
+      font-size: 10px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .prompt-type.user {
+      background: #2a1f4a;
+      color: var(--accent2);
+    }
+
+    .prompt-type.assistant {
+      background: #1a2e22;
+      color: var(--green);
+    }
+
+    .prompt-text {
+      font-size: 13px;
+      line-height: 1.65;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .prompt-text.collapsed {
+      max-height: 80px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .prompt-text.collapsed::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 30px;
+      background: linear-gradient(transparent, var(--bg3));
+    }
+
+    .expand-btn {
+      font-size: 11px;
+      color: var(--accent);
+      cursor: pointer;
+      margin-top: 6px;
+      background: none;
+      border: none;
+      font-family: var(--font-mono);
+      padding: 0;
+    }
+
+    .footer {
+      border-top: 1px solid var(--border);
+      padding: 24px 40px;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 600px) {
+      .main {
+        padding: 30px 20px 60px;
+      }
+
+      .topbar {
+        padding: 14px 20px;
+      }
+
+      .steps {
+        flex-direction: column;
+      }
+
+      .step {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .step:last-child {
+        border-bottom: none;
+      }
+
+      .stats-row {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .input-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="topbar">
+    <div class="topbar-logo">
+      <div class="dot-live"></div>
+      Codex<span>Vault</span>
+    </div>
+
+    <div class="topbar-right" id="clock"></div>
+  </div>
+
+  <div class="main">
+    <div class="hero">
+      <h1>Extract your<br><em>Codex prompts.</em></h1>
+      <p>
+        This local dashboard automatically finds your Codex session files from
+        <code>~/.codex/sessions</code>, lets you view prompts, and exports them as Excel.
+      </p>
+    </div>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">01</div>
+        <div class="step-title">Auto-find sessions</div>
+        <div class="step-desc">Flask searches your local Codex sessions folder.</div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">02</div>
+        <div class="step-title">Pick a session</div>
+        <div class="step-desc">Click a detected session or paste a session ID.</div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">03</div>
+        <div class="step-title">View & export</div>
+        <div class="step-desc">Browse prompts and download everything as .xlsx.</div>
+      </div>
+    </div>
+
+    <div class="card" id="folder-card">
+      <div class="card-title">Step 1 — Auto-detected Codex sessions</div>
+
+      <p class="folder-hint">
+        Looking for sessions at:<br>
+        <code>~/.codex/sessions</code><br><br>
+        No Safari folder picker needed. This works because Flask is running locally on your Mac.
+      </p>
+
+      <div class="folder-status" id="folder-status" style="display:none"></div>
+
+      <div id="auto-sessions-list"></div>
+    </div>
+
+    <div class="card" id="session-card">
+      <div class="card-title">Step 2 — Load by session ID</div>
+
+      <div class="input-row">
+        <input
+          type="text"
+          id="session-input"
+          placeholder="e.g. 019e62ae-4f9e-78a2-8b3c-d7cb579266b6"
+          autocomplete="off"
+          spellcheck="false"
+        />
+
+        <button class="btn btn-primary" id="btn-load">Load →</button>
+      </div>
+
+      <div class="loader" id="loader">
+        <div class="spinner"></div>
+        Loading session…
+      </div>
+
+      <div class="status-msg" id="status-msg"></div>
+    </div>
+
+    <div id="results-section">
+      <div class="results-header">
+        <div class="results-meta">
+          Session: <strong id="res-session-id"></strong><br>
+          <span id="res-file-name" style="font-size:12px;color:var(--muted)"></span>
+        </div>
+
+        <div class="results-actions">
+          <button class="btn btn-secondary" id="btn-copy-all">Copy all prompts</button>
+          <button class="btn btn-green" id="btn-download-xlsx">⬇ &nbsp;Download .xlsx</button>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-label">Total messages</div>
+          <div class="stat-value" id="stat-total">0</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-label">Your prompts</div>
+          <div class="stat-value" id="stat-user">0</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-label">AI responses</div>
+          <div class="stat-value" id="stat-ai">0</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-label">Avg prompt length</div>
+          <div class="stat-value" id="stat-avg">0</div>
+        </div>
+      </div>
+
+      <div class="filter-row">
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="user">Your prompts only</button>
+        <button class="filter-btn" data-filter="assistant">AI responses only</button>
+      </div>
+
+      <div class="prompts-list" id="prompts-list"></div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>CodexVault — local only. Flask reads your Mac’s Codex sessions folder.</span>
+    <span id="footer-count"></span>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+  <script>
+    let allMessages = [];
+    let currentFilter = 'all';
+    let currentSessionId = '';
+    let currentFileName = '';
+
+    function updateClock() {
+      document.getElementById('clock').textContent =
+        new Date().toLocaleString('en-IN', {
+          dateStyle: 'medium',
+          timeStyle: 'short'
+        });
+    }
+
+    updateClock();
+    setInterval(updateClock, 30000);
+
+    async function autoFindCodexSessions() {
+      try {
+        const res = await fetch('/api/sessions');
+        const data = await res.json();
+
+        if (!data.ok) {
+          showFolderStatus('err', data.error);
+          return;
+        }
+
+        showFolderStatus(
+          'ok',
+          `✓ Found ${data.count} Codex session file(s) automatically at ${data.sessions_dir}`
+        );
+
+        renderSessionButtons(data.sessions || []);
+      } catch (err) {
+        showFolderStatus('err', 'Could not auto-find Codex sessions: ' + err.message);
+      }
+    }
+
+    function renderSessionButtons(sessions) {
+      const box = document.getElementById('auto-sessions-list');
+
+      if (!sessions.length) {
+        box.innerHTML = `
+          <div style="color:var(--muted);font-size:13px;margin-top:16px;">
+            No .jsonl session files found in ~/.codex/sessions.
+          </div>
+        `;
+        return;
+      }
+
+      box.innerHTML = sessions.map(session => `
+        <button
+          class="btn btn-secondary session-button"
+          onclick="loadAutoSession('${escJs(session.session_id)}')"
+        >
+          <strong>${escHtml(session.session_id)}</strong>
+          <span>${escHtml(session.file_name)}</span>
+        </button>
+      `).join('');
+    }
+
+    async function loadAutoSession(sessionId) {
+      document.getElementById('session-input').value = sessionId;
+      currentSessionId = sessionId;
+
+      setLoader(true);
+      showStatus('', '');
+
+      try {
+        const res = await fetch('/api/session?id=' + encodeURIComponent(sessionId));
+        const data = await res.json();
+
+        setLoader(false);
+
+        if (!data.ok) {
+          showStatus('err', data.error);
+          return;
+        }
+
+        allMessages = data.messages || [];
+        currentFileName = data.file_name;
+
+        if (!allMessages.length) {
+          showStatus('err', 'Session found, but no messages could be parsed.');
+          return;
+        }
+
+        renderResults(data.file_name);
+        showStatus('ok', `Loaded ${allMessages.length} message(s) from ${data.file_name}.`);
+      } catch (err) {
+        setLoader(false);
+        showStatus('err', 'Could not load session: ' + err.message);
+      }
+    }
+
+    document.getElementById('btn-load').addEventListener('click', () => {
+      const sid = document.getElementById('session-input').value.trim();
+
+      if (!sid) {
+        showStatus('err', 'Please enter a session ID or click one of the sessions above.');
+        return;
+      }
+
+      loadAutoSession(sid);
+    });
+
+    document.getElementById('session-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        const sid = document.getElementById('session-input').value.trim();
+
+        if (!sid) {
+          showStatus('err', 'Please enter a session ID or click one of the sessions above.');
+          return;
+        }
+
+        loadAutoSession(sid);
+      }
+    });
+
+    function renderResults(fileName) {
+      document.getElementById('results-section').style.display = 'block';
+      document.getElementById('res-session-id').textContent = currentSessionId;
+      document.getElementById('res-file-name').textContent = `File: ${fileName}`;
+
+      const userMsgs = allMessages.filter(m => m.role === 'user');
+      const aiMsgs = allMessages.filter(m => m.role === 'assistant' || m.role === 'system');
+
+      const avgLen = userMsgs.length
+        ? Math.round(userMsgs.reduce((sum, m) => sum + m.content.length, 0) / userMsgs.length)
+        : 0;
+
+      document.getElementById('stat-total').textContent = allMessages.length;
+      document.getElementById('stat-user').textContent = userMsgs.length;
+      document.getElementById('stat-ai').textContent = aiMsgs.length;
+      document.getElementById('stat-avg').textContent = avgLen + ' ch';
+      document.getElementById('footer-count').textContent = allMessages.length + ' messages loaded';
+
+      renderList();
+
+      document.getElementById('results-section').scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+      });
+    }
+
+    function renderList() {
+      const list = document.getElementById('prompts-list');
+
+      list.innerHTML = '';
+
+      const filtered = allMessages.filter(m => {
+        if (currentFilter === 'all') return true;
+        if (currentFilter === 'user') return m.role === 'user';
+        if (currentFilter === 'assistant') return m.role === 'assistant' || m.role === 'system';
+        return true;
+      });
+
+      filtered.forEach((msg, i) => {
+        const item = document.createElement('div');
+
+        item.className = 'prompt-item';
+
+        const ts = msg.timestamp ? safeDate(msg.timestamp) : '';
+        const isLong = msg.content.length > 300;
+        const typeClass = msg.role === 'user' ? 'user' : 'assistant';
+        const roleLabel = msg.role === 'user' ? 'You' : prettyRole(msg.role);
+
+        item.innerHTML = `
+          <div class="prompt-meta">
+            <span class="prompt-idx">#${String(i + 1).padStart(3, '0')}</span>
+            <span class="prompt-type ${typeClass}">
+              ${escHtml(roleLabel)}
+            </span>
+            ${ts ? `<span class="prompt-ts">${escHtml(ts)}</span>` : ''}
+          </div>
+
+          <div class="prompt-text ${isLong ? 'collapsed' : ''}" id="pt-${i}">
+            ${escHtml(msg.content)}
+          </div>
+
+          ${isLong ? `<button class="expand-btn" onclick="toggleExpand(${i}, this)">▾ Show more</button>` : ''}
+        `;
+
+        list.appendChild(item);
+      });
+
+      if (filtered.length === 0) {
+        list.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:20px 0;">No messages match this filter.</div>';
+      }
+    }
+
+    function toggleExpand(i, btn) {
+      const el = document.getElementById(`pt-${i}`);
+
+      if (!el) return;
+
+      if (el.classList.contains('collapsed')) {
+        el.classList.remove('collapsed');
+        btn.textContent = '▴ Show less';
+      } else {
+        el.classList.add('collapsed');
+        btn.textContent = '▾ Show more';
+      }
+    }
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFilter = btn.dataset.filter;
+        renderList();
+      });
+    });
+
+    document.getElementById('btn-copy-all').addEventListener('click', () => {
+      const userOnly = allMessages.filter(m => m.role === 'user');
+
+      const text = userOnly
+        .map((m, i) => `[Prompt ${i + 1}]\n${m.content}`)
+        .join('\n\n---\n\n');
+
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = document.getElementById('btn-copy-all');
+        btn.textContent = '✓ Copied!';
+        setTimeout(() => btn.textContent = 'Copy all prompts', 2000);
+      });
+    });
+
+    document.getElementById('btn-download-xlsx').addEventListener('click', () => {
+      if (!allMessages.length) return;
+
+      if (!window.XLSX) {
+        showStatus('err', 'Excel export library did not load. Check your internet connection and refresh.');
+        return;
+      }
+
+      const rows = allMessages.map((m, i) => ({
+        '#': i + 1,
+        'Role': m.role,
+        'Timestamp': m.timestamp ? safeDate(m.timestamp) : '',
+        'Content': m.content,
+        'Character count': m.content.length,
+        'Session ID': currentSessionId
+      }));
+
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.json_to_sheet(rows);
+
+      ws['!cols'] = [
+        { wch: 5 },
+        { wch: 12 },
+        { wch: 22 },
+        { wch: 80 },
+        { wch: 16 },
+        { wch: 40 }
+      ];
+
+      const summaryRows = [
+        { 'Metric': 'Session ID', 'Value': currentSessionId },
+        { 'Metric': 'File', 'Value': currentFileName },
+        { 'Metric': 'Export date', 'Value': new Date().toLocaleString() },
+        { 'Metric': 'Total messages', 'Value': allMessages.length },
+        { 'Metric': 'User prompts', 'Value': allMessages.filter(m => m.role === 'user').length },
+        { 'Metric': 'AI responses', 'Value': allMessages.filter(m => m.role !== 'user').length }
+      ];
+
+      const wsSummary = XLSX.utils.json_to_sheet(summaryRows);
+
+      wsSummary['!cols'] = [
+        { wch: 20 },
+        { wch: 50 }
+      ];
+
+      XLSX.utils.book_append_sheet(wb, wsSummary, 'Summary');
+      XLSX.utils.book_append_sheet(wb, ws, 'All Messages');
+
+      const userRows = allMessages
+        .filter(m => m.role === 'user')
+        .map((m, i) => ({
+          'Prompt #': i + 1,
+          'Timestamp': m.timestamp ? safeDate(m.timestamp) : '',
+          'Prompt text': m.content,
+          'Length (chars)': m.content.length
+        }));
+
+      const wsUser = XLSX.utils.json_to_sheet(userRows);
+
+      wsUser['!cols'] = [
+        { wch: 10 },
+        { wch: 22 },
+        { wch: 100 },
+        { wch: 14 }
+      ];
+
+      XLSX.utils.book_append_sheet(wb, wsUser, 'Your Prompts Only');
+
+      const safeName = (currentSessionId || 'codex-session')
+        .slice(0, 40)
+        .replace(/[^a-zA-Z0-9-]/g, '_');
+
+      XLSX.utils.writeFile(wb, `codex-session-${safeName}.xlsx`);
+    });
+
+    function showFolderStatus(type, msg) {
+      const el = document.getElementById('folder-status');
+
+      el.style.display = 'flex';
+      el.className = 'folder-status ' + type;
+      el.textContent = msg;
+    }
+
+    function showStatus(type, msg) {
+      const el = document.getElementById('status-msg');
+
+      if (!msg) {
+        el.className = 'status-msg';
+        el.textContent = '';
+        return;
+      }
+
+      el.className = 'status-msg ' + type + ' show';
+      el.textContent = msg;
+    }
+
+    function setLoader(show) {
+      document.getElementById('loader').className = 'loader' + (show ? ' show' : '');
+      document.getElementById('btn-load').disabled = show;
+    }
+
+    function escHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function escJs(str) {
+      return String(str ?? '')
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'");
+    }
+
+    function prettyRole(role) {
+      if (role === 'assistant') return 'Codex';
+      if (role === 'system') return 'System';
+      if (role === 'tool') return 'Tool';
+      return role || 'Unknown';
+    }
+
+    function safeDate(value) {
+      const date = new Date(value);
+
+      if (Number.isNaN(date.getTime())) {
+        return String(value);
+      }
+
+      return date.toLocaleString();
+    }
+
+    autoFindCodexSessions();
+  </script>
+</body>
+</html>
